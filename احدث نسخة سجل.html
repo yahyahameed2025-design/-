@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة - نظام الغياب الذكي</title>
+    <!-- إعدادات تطبيق الويب PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dark-theme.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif !important;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-container {
+            margin-bottom: 25px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .checkbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-header h4 {
+            margin: 0;
+            color: #475569;
+        }
+
+        .select-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #475569;
+            transition: 0.2s;
+        }
+
+        .select-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .checkbox-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            font-size: 14px;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .checkbox-item input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+
+        input,
+        select {
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            text-align: right;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-danger-all {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .pass-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+            direction: ltr;
+        }
+
+        .pass-inputs input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #64748b;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        #loader {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- استعلامات الوسائط (Responsive Media Queries) --- */
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .header h1 { font-size: 1.75rem; margin-bottom: 15px; }
+            .header-btns { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            .header-btns button { flex: 1 1 calc(50% - 10px); font-size: 1.05rem; }
+            table th, table td { padding: 10px; font-size: 1.05rem; }
+            .checkbox-grid { justify-content: center; }
+            .container { padding: 15px; border-radius: 15px; }
+            .modal-card { padding: 25px 15px; }
+            .pass-inputs input { width: 45px; height: 50px; font-size: 20px; }
+            .checkbox-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .checkbox-header div { width: 100%; display: flex; justify-content: space-between; }
+            .checkbox-header button { flex: 1; font-size: 1rem; }
+            .btn-delete { padding: 8px 12px; font-size: 1rem; }
+            #searchInput, #dateFilter { font-size: 1.05rem; padding: 12px; }
+            .checkbox-item { font-size: 1.05rem; }
+        }
+
+        @media (max-width: 480px) {
+            table th, table td { font-size: 1rem; padding: 8px 6px; }
+            .btn-delete { padding: 6px 10px; font-size: 0.95rem; }
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+
+<body>
+
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="modalTitle">🔒 رمز تأكيد الحذف</h3>
+            <p id="modalDesc" style="color: #64748b; font-size: 14px;">يرجى إدخال رمز الإدارة للمتابعة</p>
+            <div class="pass-inputs">
+                <input type="password" maxlength="1" inputmode="numeric">
+                <input type="password" maxlength="1" inputmode="numeric">
+                <input type="password" maxlength="1" inputmode="numeric">
+                <input type="password" maxlength="1" inputmode="numeric">
+            </div>
+            <button class="btn-cancel" onclick="closeAuthModal()">إلغاء</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 لوحة الإدارة - سجل الغياب</h1>
+            <div class="header-btns">
+                <button onclick="fetchData()"
+                    style="padding: 10px 20px; border-radius: 10px; cursor: pointer; background: var(--primary); color: white; border: none;">تحديث
+                    🔄</button>
+                <button class="btn-danger-all" onclick="openAuthModal('ALL')">حذف الكل 🗑️🔥</button>
+            </div>
+        </div>
+
+        <div class="controls-grid">
+            <input type="text" id="searchInput" placeholder="بحث باسم الطالب..." onkeyup="applyFilter()">
+            <input type="date" id="dateFilter" onchange="applyFilter()" style="color: #475569; font-family: inherit;">
+            <div style="font-weight: bold; color: var(--primary); align-self: center;">عدد الطلاب: <span
+                    id="rowCount">0</span></div>
+        </div>
+
+        <div class="checkbox-container">
+            <div class="checkbox-header">
+                <h4>تصفية بناءً على الصفوف الغائبة:</h4>
+                <div style="display: flex; gap: 8px;">
+                    <button class="select-btn" onclick="toggleAllCheckboxes(true)">تحديد الكل</button>
+                    <button class="select-btn" onclick="toggleAllCheckboxes(false)">إلغاء التحديد</button>
+                </div>
+            </div>
+            <div id="classCheckboxes" class="checkbox-grid"></div>
+        </div>
+
+        <div id="loader">
+            <div class="spinner"></div>
+            <p>جاري التحميل...</p>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الحصة</th>
+                        <th>الصف</th>
+                        <th>الطالب</th>
+                        <th>المعلم</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbz_Fv_WYg1s25Fz73MXpaRro9Ka3GvkZlwJMvfsGL_aYpNfOq7S3yzbM_N03ZTDShZg/exec";
+        let cachedData = [];
+        let pendingAction = null;
+
+        async function fetchData() {
+            document.getElementById('loader').style.display = 'block';
+            try {
+                const response = await fetch(API_URL);
+                cachedData = await response.json();
+                renderTable(cachedData);
+            } catch (e) { alert("خطأ في الاتصال بالسيرفر"); }
+            finally { document.getElementById('loader').style.display = 'none'; }
+        }
+
+        // الدالة المعدلة لمنع تكرار الأسماء
+        function renderTable(data) {
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+
+            const uniqueNames = new Set();
+            // نقوم بفلترة البيانات لعرض الاسم مرة واحدة فقط
+            const filteredData = data.filter(row => {
+                const nameKey = Object.keys(row).find(k => k.includes("طالب"));
+                const studentName = nameKey ? row[nameKey] : null;
+
+                if (studentName && !uniqueNames.has(studentName)) {
+                    uniqueNames.add(studentName);
+                    return true;
+                }
+                return false;
+
+            });
+
+            document.getElementById("rowCount").textContent = filteredData.length;
+
+            filteredData.forEach((row, index) => {
+                const getVal = (names) => {
+                    const key = Object.keys(row).find(k => names.some(n => k.includes(n)));
+                    return key ? row[key] : "-";
+                };
+                const tr = `<tr>
+                <td>${getVal(["تاريخ"])}</td>
+                <td>${getVal(["حصة"])}</td>
+                <td>${getVal(["صف"])}</td>
+                <td><b>${getVal(["طالب"])}</b></td>
+                <td>${getVal(["معلم"])}</td>
+                <td><button class="btn-delete" onclick="openAuthModal(${index})">حذف 🗑️</button></td>
+            </tr>`;
+                tbody.innerHTML += tr;
+            });
+        }
+
+        const passInputs = document.querySelectorAll('.pass-inputs input');
+
+        function openAuthModal(action) {
+            pendingAction = action;
+            if (action === 'ALL') {
+                document.getElementById('modalTitle').textContent = "⚠️ حذف جميع السجلات";
+                document.getElementById('modalDesc').textContent = "أنت على وشك مسح السجل بالكامل. أدخل الرمز للتأكيد:";
+            } else {
+                document.getElementById('modalTitle').textContent = "🔒 رمز تأكيد الحذف";
+                document.getElementById('modalDesc').textContent = "يرجى إدخال رمز الإدارة للمتابعة";
+            }
+
+            document.getElementById('authModal').style.display = 'flex';
+            passInputs.forEach(i => i.value = "");
+            passInputs[0].focus();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+            pendingAction = null;
+        }
+
+        passInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value && index < 3) passInputs[index + 1].focus();
+
+                const code = Array.from(passInputs).map(i => i.value).join("");
+                if (code.length === 4) {
+                    if (code === "2000") {
+                        executeAction();
+                    } else {
+                        alert("❌ الرمز خاطئ!");
+                        passInputs.forEach(i => i.value = "");
+                        passInputs[0].focus();
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && index > 0) passInputs[index - 1].focus();
+            });
+        });
+
+        function executeAction() {
+            document.getElementById('loader').style.display = 'block';
+            document.querySelector('#loader p').textContent = "جارِ الحذف الآلي لجميع سجلات الطالب...";
+
+            const uniqueNames = new Set();
+            const filteredData = cachedData.filter(row => {
+                const nameKey = Object.keys(row).find(k => k.includes("طالب"));
+                const studentName = nameKey ? row[nameKey] : null;
+                if (studentName && !uniqueNames.has(studentName)) {
+                    uniqueNames.add(studentName);
+                    return true;
+                }
+                return false;
+            });
+
+            if (pendingAction === 'ALL') {
+                fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'deleteAll' })
+                }).then(() => {
+                    cachedData = [];
+                    if (typeof firebase !== 'undefined') firebase.database().ref("system/lastUpdate").set(Date.now());
+                    alert("🔥 تم مسح جميع السجلات بنجاح.");
+                    renderTable(cachedData);
+                }).catch(e => {
+                    alert("❌ حدث خطأ أثناء الاتصال بالخادم.");
+                }).finally(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.querySelector('#loader p').textContent = "جاري التحميل...";
+                    closeAuthModal();
+                });
+            } else if (typeof pendingAction === 'number') {
+                const targetRow = filteredData[pendingAction];
+                const nameKey = Object.keys(targetRow).find(k => k.includes("طالب"));
+                const targetStudentName = targetRow[nameKey];
+                
+                // Find ALL rows belonging to this student globally
+                const allStudentRows = cachedData.filter(r => {
+                    const nKey = Object.keys(r).find(k => k.includes("طالب"));
+                    return r[nKey] === targetStudentName;
+                });
+
+                document.querySelector('#loader p').textContent = `جارِ حذف ${allStudentRows.length} سجل(ات) للطالب في كل مكان...`;
+
+                Promise.all(allStudentRows.map(row => 
+                    fetch(API_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'deleteRowMatch', rowData: row })
+                    })
+                )).then(() => {
+                    cachedData = cachedData.filter(r => {
+                        const nKey = Object.keys(r).find(k => k.includes("طالب"));
+                        return r[nKey] !== targetStudentName;
+                    });
+                    
+                    if (typeof firebase !== 'undefined') firebase.database().ref("system/lastUpdate").set(Date.now());
+                    
+                    alert("✅ تم حذف ومسح اسم الطالب بنجاح من جميع السجلات.");
+                    renderTable(cachedData);
+                }).catch(e => {
+                    alert("❌ حدث خطأ أثناء الاتصال بالخادم.");
+                }).finally(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.querySelector('#loader p').textContent = "جاري التحميل...";
+                    closeAuthModal();
+                });
+            }
+        }
+
+        const levels = [
+            { name: "السادس", count: 6 },
+            { name: "الأول", count: 5 },
+            { name: "الثاني", count: 5 },
+            { name: "الثالث", count: 6 }
+        ];
+
+        function renderCheckboxes() {
+            const container = document.getElementById("classCheckboxes");
+            container.innerHTML = "";
+            levels.forEach(level => {
+                for (let i = 1; i <= level.count; i++) {
+                    const label = `${level.name} ${i}`;
+                    const div = document.createElement('label');
+                    div.className = 'checkbox-item';
+                    div.innerHTML = `<input type="checkbox" value="${label}" onchange="applyFilter()" checked> <span>${label}</span>`;
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        function toggleAllCheckboxes(check) {
+            const checkboxes = document.querySelectorAll('#classCheckboxes input');
+            checkboxes.forEach(cb => cb.checked = check);
+            applyFilter();
+        }
+
+        function applyFilter() {
+            const searchVal = document.getElementById("searchInput").value.toLowerCase();
+            const dateVal = document.getElementById("dateFilter").value;
+            const checkboxes = document.querySelectorAll('#classCheckboxes input:checked');
+            const selectedClasses = Array.from(checkboxes).map(cb => cb.value);
+
+            const filtered = cachedData.filter(row => {
+                const txt = Object.values(row).join(" ").toLowerCase();
+                const cleanTxt = String(txt).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u200E\u200F\u061C‎‏]/g, '');
+                
+                const clsKey = Object.keys(row).find(k => k.includes("صف"));
+                const dateKey = Object.keys(row).find(k => k.includes("تاريخ"));
+                const rowClass = clsKey ? String(row[clsKey]).trim() : "";
+                
+                let matchesDate = true;
+                if (dateVal) {
+                    const [year, month, day] = dateVal.split("-");
+                    const d1 = `${year}-${month}-${day}`;
+                    const d2 = `${parseInt(day)}/${parseInt(month)}/${year}`;
+                    const d3 = `${day}/${month}/${year}`;
+                    const rowDateStr = dateKey ? String(row[dateKey]) : txt;
+                    const cleanRowDateStr = String(rowDateStr).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u200E\u200F\u061C‎‏]/g, '');
+                    
+                    matchesDate = cleanRowDateStr.includes(d1) || cleanRowDateStr.includes(d2) || cleanRowDateStr.includes(d3);
+                }
+
+                const matchesSearch = cleanTxt.includes(searchVal);
+                const matchesClass = selectedClasses.includes(rowClass);
+                
+                return matchesSearch && matchesClass && matchesDate;
+            });
+            renderTable(filtered);
+        }
+
+        const firebaseConfig = {
+            authDomain: "submit-e8c66.firebaseapp.com",
+            databaseURL: "https://submit-e8c66-default-rtdb.firebaseio.com",
+            storageBucket: "submit-e8c66.firebasestorage.app",
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        let isInitialLoad = true;
+
+        window.onload = () => {
+            renderCheckboxes();
+            fetchData();
+            
+            firebase.database().ref("system/lastUpdate").on("value", (snap) => {
+                if (isInitialLoad) {
+                    isInitialLoad = false;
+                } else if (snap.exists() && document.getElementById('loader').style.display === 'none') {
+                    fetchData();
+                }
+            });
+        };
+    </script>
+
+    <!-- شريط الحقوق السفلي -->
+    <div style="position: fixed; bottom: 0; left: 0; width: 100%; height: 40px; font-family: inherit; background: linear-gradient(135deg, var(--primary, #4f46e5), var(--secondary, #7c3aed)); color: white; display: flex; justify-content: center; align-items: center; z-index: 9990; font-size: 15px; font-weight: bold; box-shadow: 0 -4px 15px rgba(0,0,0,0.1);">
+        برمجة الطالب يحيى حميد | جميع الحقوق محفوظة &copy;
+    </div>
+
+    <!-- Particles Engine -->
+    <script src="particles-module.js"></script>
+
+    <!-- تسجيل Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>

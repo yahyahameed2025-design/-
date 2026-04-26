@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- إعدادات تطبيق الويب PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>تخصيص الفصول للمعلمين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dark-theme.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #7c3aed;
+            --glass: rgba(255, 255, 255, 0.85);
+        }
+        body {
+            font-family: 'Tajawal', sans-serif !important;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: #1f2937;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #fae8ff 100%);
+        }
+        /* --- Animations --- */
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .smooth-appear {
+            animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 30px;
+            box-sizing: border-box;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1), 0 0 20px rgba(255, 255, 255, 0.5) inset;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.5s ease;
+        }
+        h2 { text-align: center; color: #312e81; font-weight: 800; margin-bottom: 25px; }
+        
+        .teacher-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .teacher-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #4338ca;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .teacher-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: var(--primary);
+        }
+        .teacher-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        #classSelectionArea {
+            display: none;
+        }
+        
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .class-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8fafc;
+            user-select: none;
+        }
+        .class-card:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border-color: #94a3b8;
+        }
+        .class-card.selected {
+            background: #bae6fd;
+            border-color: #0ea5e9;
+            color: #0369a1;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.2);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+        }
+        .btn-save:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 25px -5px rgba(79, 70, 229, 0.6);
+        }
+
+        .btn-return {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(100, 116, 139, 0.5);
+        }
+        .btn-return:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 25px -5px rgba(100, 116, 139, 0.6);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .button-group button {
+            flex: 1;
+        }
+
+        .saving-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* تحسين مظهر سكرول بار */
+        .teacher-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .teacher-list::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .teacher-list::-webkit-scrollbar-thumb {
+            background: #c7d2fe; 
+            border-radius: 10px;
+        }
+        .teacher-list::-webkit-scrollbar-thumb:hover {
+            background: #a5b4fc; 
+        }
+
+        /* --- Responsive Typography & Layout --- */
+        @media (max-width: 768px) {
+            .container { padding: 20px; border-radius: 20px; }
+            h2 { font-size: 1.75rem !important; }
+            .class-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+            .teacher-item, .class-card { font-size: 1.05rem !important; }
+            .btn-save, .btn-return { font-size: 1.1rem; padding: 15px; }
+            input { font-size: 1.05rem !important; }
+        }
+    </style>
+    <!-- مكتبات Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+    <div class="saving-overlay" id="savingOverlay">جاري الحفظ...</div>
+
+    <div class="container">
+        <div id="mainView">
+            <h2>👨‍🏫 تعيين الفصول للمعلمين</h2>
+            <p style="text-align: center; color: #64748b; margin-bottom: 20px;">
+                اختر المعلم من القائمة، ثم حدد الفصول التي ترغب في أن تظهر له عند تسجيله الدخول، واضغط حفظ.<br>
+                <small>(في حال عدم تحديد أي فصل، ستظهر جميع الفصول للمعلم)</small>
+            </p>
+
+            <input type="text" id="searchTeacher" placeholder="بحث عن معلم..." style="width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 15px; box-sizing: border-box; font-family: inherit;">
+
+            <div class="teacher-list" id="teacherList">
+                <!-- يتم تعبئة المعلمين هنا -->
+            </div>
+        </div>
+
+        <div id="classSelectionArea">
+            <h2 id="selectedTeacherName" style="text-align: center; color: var(--primary); margin-top: 0; margin-bottom: 20px;"></h2>
+            <p style="color: #64748b; font-size: 16px; margin-bottom: 20px; text-align: center;">انقر على الفصل لتحديده أو إلغاء تحديده (اللون المختلف يعني أنه محدد):</p>
+            <div class="class-grid" id="classGrid">
+                <!-- يتم تعبئة الفصول هنا -->
+            </div>
+            <div class="button-group">
+                <button class="btn-save" id="saveClassesBtn">حفظ التغييرات ✔️</button>
+                <button class="btn-return" id="returnBtn">رجوع 🔙</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط الحقوق السفلي -->
+    <div style="position: fixed; bottom: 0; left: 0; width: 100%; height: 40px; font-family: inherit; background: linear-gradient(135deg, var(--primary, #4f46e5), var(--secondary, #7c3aed)); color: white; display: flex; justify-content: center; align-items: center; z-index: 9990; font-size: 15px; font-weight: bold; box-shadow: 0 -4px 15px rgba(0,0,0,0.1);">
+        برمجة الطالب يحيى حميد | جميع الحقوق محفوظة &copy;
+    </div>
+
+    <!-- Particles Engine -->
+    <script src="particles-module.js"></script>
+
+    <script>
+        // إعدادات Firebase (يجب أن تتطابق مع الصفحة الرئيسية)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBDhWSokVjK2e31wMmM6sPWvRp8DrtZSc0",
+            authDomain: "submit-e8c66.firebaseapp.com",
+            databaseURL: "https://submit-e8c66-default-rtdb.firebaseio.com",
+            projectId: "submit-e8c66",
+            storageBucket: "submit-e8c66.firebasestorage.app",
+            messagingSenderId: "193644814442",
+            appId: "1:193644814442:web:056e97d9dcac8c2f25aa13",
+            measurementId: "G-MQ4Q8GH56Q"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const teachersData = {
+            "أحمد ادولحيان": "تربية إسلامية",
+            "أحمد ابراهيم سلمان الحلال": "تربية فنية",
+            "أحمد ابراهيم عبدالحميد حسنين": "الرياضيات",
+            "أحمد السعيد رمضان علي": "اللغة الإنجليزية",
+            "أحمد أيوب ابراهيم الخلاف": "اللغة الإنجليزية",
+            "أحمد جابر حسين عبدالرحيم": "الحاسب الآلي",
+            "أحمد صبحي ابراهيم جاد": "اللغة الإنجليزية",
+            "أحمد عبدالرؤوف ادريس عيد": "اللغة الإنجليزية",
+            "أحمد عبدالغني يوسف تقي": "اللغة الإنجليزية",
+            "أحمد محمود عبدالحميد غنوش": "الحاسب الآلي",
+            "أحمد منير عبدالستار موسى": "اقتصاد منزلي",
+            "أحمد يسري الزهري": "اللغة العربية",
+            "اسامه شوقي سالم عزالدين": "تربية أسرية",
+            "اشرف البطل محمود صالح": "الرياضيات",
+            "السيد مشعل جعفر محمد درويش": "التربية الرياضية",
+            "بشار محمد حسين الخلفان": "اللغة العربية",
+            "بندر محمد عبدالله المفلح": "اللغة العربية",
+            "حسن علي تركي متروك": "التربية الرياضية",
+            "حماد شعبان عبدالجواد علي": "مواد اجتماعية",
+            "خالد علي صالح احمد": "اللغة العربية",
+            "دخيل علي دخيل مقدم": "جغرافيا",
+            "رمضان محمد محمد رمضان": "الرياضيات",
+            "زهير عمار احمد مرغاد": "اللغة العربية",
+            "سلطان سعود محمد الدوسري": "العلوم العامة",
+            "صالح مرزوق عودة الجهني": "اللغة الإنجليزية",
+            "عباس احمد عبدالله سرحان": "اللغة العربية",
+            "عباس السيدجواد كاظم البحراني": "العلوم العامة",
+            "عبدالحميد محمد عبدالحميد شلقامي": "كيمياء",
+            "عبدالرحيم الجبيلي عبدالعظيم السعدني": "اللغة الإنجليزية",
+            "عبدالعزيز سلمان عبدالله حسين": "اللغة العربية",
+            "عبدالعزيز منصور احمد ناصر": "اللغة العربية",
+            "عبدالله الشيخ ابراهيم آل مبارك": "تاريخ",
+            "عبدالله سامي حسين الدوسري": "تربية إسلامية",
+            "عدي محمد اسحاق عبدالرحمن": "الرياضيات",
+            "عطية محمد عبد الله يوسف": "التربية الرياضية",
+            "علي عماد الدين ايوب": "تربية إسلامية",
+            "عماد حسين حسن ابوحميد": "اللغة الإنجليزية",
+            "كميل حسن علي ابراهيم": "مواد اجتماعية",
+            "مجدي محمد علي شحاتة بدر": "العلوم العامة",
+            "محسن سيف النصر محمود ابراهيم": "صعوبات تعلم",
+            "محمد ابوالفتوح محمود احمد": "اللغة الإنجليزية",
+            "محمد احمد رجعه المركاز": "مواد اجتماعية",
+            "محمد احمد مصطفى الخطيب": "تربية فنية",
+            "محمد صالح عبدالمعتمد صالح": "العلوم العامة",
+            "محمود صلاح عبدالنواب عزيز": "الرياضيات",
+            "مصطفى العربي مصطفى يوسف": "موسيقى",
+            "مناف احمد عبدالله النجار": "التربية الرياضية",
+            "منهل علي حسن ابوادريس": "تصميم جرافيك",
+            "موسى عبدالمعين محمد القرني": "اللغة العربية",
+            "نبيل عادل عبدالحسين محمد": "التربية الرياضية",
+            "هشام بيجا": "تربية إسلامية",
+            "هشام ماجد السيد هاشم": "الخزف والفخار",
+            "ياسر محمد عطيه هيكل": "الحاسب الآلي",
+            "يحيى يحيى عبدالباقي عبدالباقي": "الرياضيات",
+            "يوسف أحمد حسن ربيع": "التربية الرياضية",
+            "حسن أحمد المؤمن": "تقنية المعلومات"
+        };
+
+        const levels = [
+            { name: "السادس", count: 6 },
+            { name: "الأول", count: 5 },
+            { name: "الثاني", count: 5 },
+            { name: "الثالث", count: 6 }
+        ];
+
+        let currentActiveTeacher = null;
+        let selectedClassesForCurrent = new Set();
+        let allAssignedClassesData = {};
+
+        // جلب الإعدادات المحفوظة من Firebase فور تشغيل الصفحة
+        database.ref("assignedClasses").once("value").then(snapshot => {
+            if(snapshot.exists()) {
+                allAssignedClassesData = snapshot.val();
+            }
+            renderTeachers();
+        }).catch(err => {
+            console.error("خطأ في جلب البيانات", err);
+            renderTeachers(); // إظهار المعلمين حتى لو تعذر الاتصال
+        });
+
+        const teacherList = document.getElementById('teacherList');
+        const classGrid = document.getElementById('classGrid');
+        const classSelectionArea = document.getElementById('classSelectionArea');
+        const searchInput = document.getElementById('searchTeacher');
+        const overlay = document.getElementById('savingOverlay');
+
+        function renderTeachers(filter = "") {
+            teacherList.innerHTML = "";
+            const teacherNames = Object.keys(teachersData);
+            
+            teacherNames.forEach(teacher => {
+                if (filter && !teacher.includes(filter)) return;
+                
+                const div = document.createElement("div");
+                div.className = "teacher-item";
+                if (teacher === currentActiveTeacher) div.classList.add("active");
+                
+                const nameSpan = document.createElement("span");
+                nameSpan.textContent = teacher;
+
+                // إظهار نص صغير يوضح عدد الفصول المسندة (إذا وجدت)
+                const badgeSpan = document.createElement("span");
+                badgeSpan.style.fontSize = "12px";
+                badgeSpan.style.opacity = "0.8";
+                const assignedCount = allAssignedClassesData[teacher] ? allAssignedClassesData[teacher].length : 0;
+                badgeSpan.textContent = assignedCount > 0 ? (assignedCount + " فصول") : "الكل";
+
+                div.appendChild(nameSpan);
+                div.appendChild(badgeSpan);
+                
+                div.onclick = () => selectTeacher(teacher, div);
+                teacherList.appendChild(div);
+            });
+        }
+
+        searchInput.addEventListener("input", (e) => {
+            renderTeachers(e.target.value.trim());
+        });
+
+        function selectTeacher(teacherName, divElement) {
+            // إزالة التنشيط من العناصر الأخرى
+            document.querySelectorAll(".teacher-item").forEach(el => el.classList.remove("active"));
+            divElement.classList.add("active");
+            
+            currentActiveTeacher = teacherName;
+            document.getElementById("selectedTeacherName").textContent = "إعداد فصول المعلم: " + teacherName;
+            
+            // إخفاء القائمة وعرض منطقة الفصول
+            document.getElementById("mainView").style.display = "none";
+            
+            // تهيئة الفصول المحددة سابقاً لهذا المعلم
+            selectedClassesForCurrent = new Set(allAssignedClassesData[teacherName] || []);
+            
+            renderClasses();
+            classSelectionArea.style.display = "block";
+            classSelectionArea.classList.remove("smooth-appear");
+            void classSelectionArea.offsetWidth;
+            classSelectionArea.classList.add("smooth-appear");
+        }
+
+        // إضافة حدث زر الرجوع
+        document.getElementById("returnBtn").onclick = () => {
+            classSelectionArea.style.display = "none";
+            document.getElementById("mainView").style.display = "block";
+            
+            document.getElementById("mainView").classList.remove("smooth-appear");
+            void document.getElementById("mainView").offsetWidth;
+            document.getElementById("mainView").classList.add("smooth-appear");
+        };
+
+        function renderClasses() {
+            classGrid.innerHTML = "";
+            levels.forEach(level => {
+                for (let i = 1; i <= level.count; i++) {
+                    const label = `${level.name} ${i}`;
+                    const card = document.createElement("div");
+                    card.className = "class-card";
+                    if (selectedClassesForCurrent.has(label)) {
+                        card.classList.add("selected");
+                    }
+                    card.textContent = label;
+                    card.onclick = () => {
+                        if (card.classList.contains("selected")) {
+                            card.classList.remove("selected");
+                            selectedClassesForCurrent.delete(label);
+                        } else {
+                            card.classList.add("selected");
+                            selectedClassesForCurrent.add(label);
+                        }
+                    };
+                    classGrid.appendChild(card);
+                }
+            });
+        }
+
+        document.getElementById("saveClassesBtn").onclick = () => {
+            if (!currentActiveTeacher) return;
+            
+            overlay.style.display = "flex";
+            const classesArray = Array.from(selectedClassesForCurrent);
+            
+            // تحديث الكائن المحلي
+            if (classesArray.length > 0) {
+                allAssignedClassesData[currentActiveTeacher] = classesArray;
+            } else {
+                delete allAssignedClassesData[currentActiveTeacher];
+            }
+
+            // إرسال البيانات للفايربيز
+            let savePromise;
+            if (classesArray.length === 0) {
+                savePromise = database.ref("assignedClasses/" + currentActiveTeacher).remove();
+            } else {
+                savePromise = database.ref("assignedClasses/" + currentActiveTeacher).set(classesArray);
+            }
+
+            savePromise.then(() => {
+                overlay.style.display = "none";
+                if (classesArray.length === 0) {
+                    alert("تم حفظ التغييرات بنجاح. ستظهر جميع الفصول للمعلم.");
+                } else {
+                    alert("تم حفظ الفصول المحددة بنجاح.");
+                }
+                window.location.href = "أحدث نسخة (1).html"; // الانتقال للصفحة الرئيسية
+            })
+            .catch(err => {
+                overlay.style.display = "none";
+                console.error(err);
+                alert("حدث خطأ أثناء الحفظ. يرجى التأكد من الاتصال.");
+            });
+        };
+    </script>
+    <!-- تسجيل Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
